@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>VetLink Solutions · The new standard</title>
+  <!-- Fonts & base -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ----- RESET & VARIABLES (next‑level palette) ----- */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --teal-deep: #063D2F;
+      --teal-mid: #0F6E56;
+      --teal-bright: #1D9E75;
+      --teal-glow: #2EDB9F;
+      --teal-light: #5DCAA5;
+      --teal-pale: #E1F5EE;
+      --cream: #F7F4EF;
+      --warm-white: #FDFCFA;
+      --charcoal: #1A1A18;
+      --mid-gray: #5A5A54;
+      --light-gray: #B8B5AE;
+      --gold: #C9A84C;
+      --gold-soft: #E6D29F;
+      --glass-edge: rgba(255,255,255,0.15);
+      --shadow-lux: 0 25px 40px -18px rgba(6,61,47,0.25);
+      --shadow-card: 0 18px 30px -10px rgba(0,0,0,0.08);
+      --border-subtle: 1px solid rgba(29,158,117,0.15);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--warm-white);
+      color: var(--charcoal);
+      overflow-x: hidden;
+      cursor: default;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* custom noise & grain overlay — more subtle but premium */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.028'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* smooth scrolling + custom scroll */
+    html { scroll-behavior: smooth; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--cream); }
+    ::-webkit-scrollbar-thumb { background: var(--teal-mid); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--teal-bright); }
+
+    /* ----- TYPOGRAPHY LIFT ----- */
+    h1, h2, h3, .value-num, .quote-text, .nav-logo, .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+    }
+    em, i { font-style: italic; }
+
+    /* ----- LUXURY CURSOR (optional, hidden on mobile) ----- */
+    @media (hover: hover) and (pointer: fine) {
+      body { cursor: none; }
+      .custom-cursor {
+        position: fixed;
+        width: 32px; height: 32px;
+        border: 1.5px solid var(--teal-bright);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 10000;
+        transition: transform 0.2s var(--ease-out-expo), background 0.2s, width 0.2s, height 0.2s, border-color 0.2s;
+        transform: translate(-50%, -50%);
+        mix-blend-mode: difference;
+        backdrop-filter: invert(1);
+      }
+      .custom-cursor-dot {
+        position: fixed;
+        width: 6px; height: 6px;
+        background: var(--teal-glow);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 10001;
+        transform: translate(-50%, -50%);
+        transition: 0.08s ease-out;
+        box-shadow: 0 0 12px var(--teal-glow);
+      }
+      a:hover ~ .custom-cursor, button:hover ~ .custom-cursor, .value-card:hover ~ .custom-cursor {
+        width: 56px; height: 56px;
+        background: rgba(29,158,117,0.1);
+        border-color: var(--gold);
+        backdrop-filter: invert(0);
+      }
+    }
+
+    /* ----- NAVIGATION (glassmorph enhanced) ----- */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+      padding: 1.2rem 4rem;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(253, 252, 250, 0.7);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border-bottom: 1px solid rgba(29,158,117,0.08);
+      transition: all 0.4s var(--ease-out-expo);
+    }
+    nav.scrolled { padding: 0.8rem 4rem; background: rgba(253,252,250,0.85); box-shadow: 0 6px 20px rgba(0,0,0,0.02); }
+    .nav-logo { font-size: 1.25rem; font-weight: 500; color: var(--teal-deep); letter-spacing: -0.01em; }
+    .nav-logo span { color: var(--teal-bright); font-style: italic; }
+    .nav-links { display: flex; gap: 3rem; list-style: none; }
+    .nav-links a { font-size: 0.75rem; font-weight: 500; color: var(--mid-gray); text-decoration: none; letter-spacing: 0.12em; text-transform: uppercase; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--teal-bright); }
+    .nav-cta {
+      background: transparent; border: 1.5px solid var(--teal-mid); color: var(--teal-mid);
+      padding: 0.6rem 1.8rem; border-radius: 40px; font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+      transition: all 0.3s var(--ease-spring); backdrop-filter: blur(4px);
+    }
+    .nav-cta:hover { background: var(--teal-mid); color: white; transform: scale(1.02); border-color: var(--teal-mid); }
+
+    /* ----- HERO : NEXT LEVEL (parallax shapes, glow) ----- */
+    .hero {
+      min-height: 100vh; display: grid; grid-template-columns: 1.1fr 0.9fr; position: relative;
+      isolation: isolate;
+    }
+    .hero-left {
+      background: radial-gradient(circle at 20% 30%, #0a4f3e, var(--teal-deep));
+      display: flex; flex-direction: column; justify-content: center; padding: 8rem 4rem 6rem 5rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-left::after {
+      content: ''; position: absolute; top: -30%; right: -20%; width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(46,219,159,0.12) 0%, transparent 70%);
+      border-radius: 50%; filter: blur(80px); pointer-events: none;
+    }
+    /* floating geometric shapes */
+    .hero-float {
+      position: absolute; border: 1px solid rgba(93,202,165,0.2); border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+      background: rgba(29,158,117,0.05); backdrop-filter: blur(4px); pointer-events: none;
+      animation: floatMorph 18s infinite alternate ease-in-out;
+    }
+    .float1 { width: 380px; height: 380px; bottom: -80px; left: -120px; animation-duration: 22s; }
+    .float2 { width: 220px; height: 220px; top: 15%; right: 5%; border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; animation-duration: 16s; }
+    @keyframes floatMorph {
+      0% { transform: translate(0,0) rotate(0deg); border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+      100% { transform: translate(30px, -30px) rotate(10deg); border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+    }
+
+    .hero-eyebrow {
+      font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--teal-light); margin-bottom: 1.8rem; opacity: 0; animation: fadeUp 0.8s 0.2s forwards;
+    }
+    .hero-title {
+      font-size: clamp(2.8rem, 5vw, 4.2rem); line-height: 1.05; color: var(--cream);
+      margin-bottom: 1.8rem; opacity: 0; animation: fadeUp 0.8s 0.4s forwards;
+    }
+    .hero-title em { color: var(--teal-glow); text-shadow: 0 0 20px rgba(46,219,159,0.3); }
+    .hero-subtitle {
+      font-size: 1rem; line-height: 1.8; color: rgba(231,245,238,0.7); max-width: 380px;
+      opacity: 0; animation: fadeUp 0.8s 0.6s forwards;
+    }
+
+    .hero-right {
+      background: var(--cream); display: flex; align-items: center; justify-content: flex-start; padding: 0 5rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-right::before {
+      content: ''; position: absolute; inset: 0; background: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cpath d="M30 5 L55 30 L30 55 L5 30 Z" fill="none" stroke="%231D9E75" stroke-width="0.6" opacity="0.05"/%3E%3C/svg%3E');
+      pointer-events: none;
+    }
+    .hero-stat-stack { display: flex; flex-direction: column; gap: 2.8rem; opacity: 0; animation: fadeUp 0.8s 0.7s forwards; }
+    .hero-stat { text-align: left; }
+    .hero-stat-num {
+      font-family: 'Playfair Display', serif; font-size: 3.8rem; font-weight: 500;
+      color: var(--teal-mid); line-height: 1; letter-spacing: -0.02em;
+    }
+    .hero-stat-label { font-size: 0.8rem; color: var(--mid-gray); letter-spacing: 0.06em; margin-top: 6px; text-transform: uppercase; }
+    .hero-divider { width: 1px; background: linear-gradient(to bottom, transparent, var(--teal-bright), transparent); position: absolute; left: 50%; height: 70%; top: 15%; opacity: 0.25; }
+
+    /* ----- MANIFESTO TICKER (luxury feel) ----- */
+    .manifesto {
+      background: var(--teal-bright); padding: 1.2rem 0; overflow: hidden; border-top: 1px solid rgba(255,255,255,0.1);
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .manifesto-ticker { display: flex; gap: 3.5rem; animation: ticker 24s linear infinite; }
+    .manifesto-item { display: flex; align-items: center; gap: 1rem; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.9); flex-shrink: 0; }
+    .manifesto-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold-soft); }
+
+    /* ----- VALUES (3D tilt + advanced hover) ----- */
+    .values { padding: 8rem 4rem; max-width: 1300px; margin: 0 auto; }
+    .section-header { display: grid; grid-template-columns: 1fr 2fr; gap: 4rem; margin-bottom: 5rem; align-items: end; }
+    .section-label {
+      font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--teal-bright);
+      margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem;
+    }
+    .section-label::before { content: ''; width: 28px; height: 1px; background: var(--teal-bright); }
+    .section-title-large { font-size: clamp(2.2rem, 3.5vw, 3rem); line-height: 1.2; color: var(--charcoal); }
+    .section-desc { font-size: 1rem; line-height: 1.8; color: var(--mid-gray); }
+
+    .values-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;
+      perspective: 1200px;
+    }
+    .value-card {
+      background: var(--warm-white); padding: 2.8rem 2.8rem; border-radius: 28px;
+      box-shadow: var(--shadow-card); border: var(--border-subtle);
+      transition: all 0.45s var(--ease-out-expo), transform 0.2s;
+      position: relative; overflow: hidden; cursor: pointer;
+      transform-style: preserve-3d; transform: translateZ(0);
+    }
+    .value-card:hover {
+      background: var(--teal-deep); border-color: transparent;
+      box-shadow: 0 30px 45px -15px rgba(6,61,47,0.4);
+      transform: translateY(-8px) rotateX(1deg) scale(1.01);
+    }
+    .value-card::after {
+      content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 70% 20%, rgba(46,219,159,0.2), transparent 70%);
+      opacity: 0; transition: opacity 0.6s;
+    }
+    .value-card:hover::after { opacity: 0.5; }
+    .value-num { font-size: 5.5rem; color: var(--teal-pale); line-height: 0.9; margin-bottom: 1.5rem; transition: color 0.3s; }
+    .value-card:hover .value-num { color: rgba(93,202,165,0.25); }
+    .value-card-title { font-size: 1.9rem; margin-bottom: 1.2rem; color: var(--charcoal); transition: color 0.3s; }
+    .value-card:hover .value-card-title { color: var(--cream); }
+    .value-card-body { font-size: 0.9rem; line-height: 1.8; color: var(--mid-gray); transition: color 0.3s; max-width: 90%; }
+    .value-card:hover .value-card-body { color: rgba(231,245,238,0.7); }
+    .value-card-metric { margin-top: 2.5rem; display: flex; align-items: baseline; gap: 0.6rem; }
+    .metric-val { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--teal-bright); transition: 0.3s; }
+    .value-card:hover .metric-val { color: var(--teal-glow); }
+    .metric-label { font-size: 0.75rem; color: var(--light-gray); text-transform: uppercase; }
+    .value-card:hover .metric-label { color: rgba(231,245,238,0.5); }
+    .value-icon { position: absolute; top: 2rem; right: 2rem; width: 48px; height: 48px; opacity: 0.2; transition: 0.3s; }
+    .value-card:hover .value-icon { opacity: 0.5; filter: brightness(1.5); }
+
+    /* ----- PILLARS with glassmorphism & reveal ----- */
+    .pillars {
+      background: var(--teal-deep); padding: 6rem 4rem; position: relative; overflow: hidden;
+    }
+    .pillars::before {
+      content: ''; position: absolute; top: -50%; right: -20%; width: 800px; height: 800px;
+      background: radial-gradient(circle, rgba(29,158,117,0.2) 0%, transparent 70%);
+      border-radius: 50%; filter: blur(120px);
+    }
+    .pillars-inner { max-width: 1300px; margin: 0 auto; position: relative; z-index: 2; }
+    .pillars-label { font-size: 0.7rem; letter-spacing: 0.22em; color: var(--teal-light); margin-bottom: 3rem; display: flex; align-items: center; gap: 0.75rem; }
+    .pillars-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem; }
+    .pillar {
+      background: rgba(255,255,255,0.03); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      padding: 2rem 1.8rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.05);
+      transition: all 0.4s;
+    }
+    .pillar:hover { background: rgba(29,158,117,0.1); border-color: var(--teal-bright); }
+    .pillar-line { width: 50px; height: 2px; background: var(--teal-glow); margin-bottom: 1.8rem; }
+    .pillar-title { font-size: 1.3rem; color: var(--cream); margin-bottom: 1rem; }
+    .pillar-body { font-size: 0.85rem; line-height: 1.7; color: rgba(231,245,238,0.6); }
+
+    /* ----- QUOTE : elegant ----- */
+    .quote-section { padding: 9rem 4rem; max-width: 900px; margin: 0 auto; text-align: center; }
+    .quote-mark { font-size: 10rem; color: var(--teal-pale); line-height: 0.3; display: block; margin-bottom: 2rem; }
+    .quote-text { font-size: clamp(1.6rem, 3vw, 2.3rem); font-style: italic; line-height: 1.45; color: var(--charcoal); margin-bottom: 2rem; }
+    .quote-attr { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--teal-bright); }
+
+    /* ----- COMMITMENT (luxe cards) ----- */
+    .commitment { background: var(--cream); padding: 6rem 4rem; }
+    .commitment-inner { max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .commitment-left h2 { font-size: 2.4rem; line-height: 1.2; margin-bottom: 1.8rem; }
+    .commitment-left p { font-size: 0.95rem; line-height: 1.9; color: var(--mid-gray); margin-bottom: 1.5rem; }
+    .commitment-cta {
+      display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; letter-spacing: 0.08em;
+      color: var(--teal-mid); text-decoration: none; border-bottom: 2px solid var(--teal-bright);
+      padding-bottom: 4px; transition: 0.2s;
+    }
+    .commitment-cta:hover { color: var(--teal-deep); gap: 0.9rem; }
+    .commitment-right { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .commitment-stat {
+      background: var(--warm-white); padding: 2.2rem 1.5rem; border-radius: 24px; box-shadow: var(--shadow-card);
+      text-align: center; border: 1px solid rgba(0,0,0,0.02);
+    }
+    .commitment-stat-num { font-family: 'Playfair Display', serif; font-size: 2.8rem; color: var(--teal-mid); }
+    .commitment-stat-label { font-size: 0.75rem; color: var(--mid-gray); }
+
+    /* FOOTER */
+    footer { background: var(--charcoal); padding: 2.5rem 4rem; display: flex; justify-content: space-between; align-items: center; }
+    .footer-logo { font-size: 1.2rem; color: var(--cream); }
+    .footer-tagline { font-size: 0.7rem; letter-spacing: 0.2em; color: rgba(255,255,255,0.35); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp { 0% { opacity: 0; transform: translateY(30px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    /* REVEAL */
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.9s cubic-bezier(0.2, 0.9, 0.1, 1), transform 0.9s cubic-bezier(0.2, 0.9, 0.1, 1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; } .reveal-delay-2 { transition-delay: 0.2s; } .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* responsive touches */
+    @media (max-width: 1000px) {
+      nav { padding: 1rem 2rem; } .hero { grid-template-columns: 1fr; } .hero-right { padding: 4rem; }
+      .pillars-grid { grid-template-columns: repeat(2,1fr); }
+      .commitment-inner { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .values-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR (luxury detail) -->
+<div class="custom-cursor"></div>
+<div class="custom-cursor-dot"></div>
+
+<nav id="mainNav">
+  <div class="nav-logo">Vet<span>Link</span> Solutions</div>
+  <ul class="nav-links">
+    <li><a href="#values">Values</a></li>
+    <li><a href="#pillars">Philosophy</a></li>
+    <li><a href="#commitment">Commitment</a></li>
+  </ul>
+  <button class="nav-cta">Book an Audit</button>
+</nav>
+
+<!-- HERO (with floating shapes) -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-float float1"></div>
+    <div class="hero-float float2"></div>
+    <p class="hero-eyebrow">VetLink Solutions · Est. 2022</p>
+    <h1 class="hero-title">Built on values.<br>Driven by <em>measurable</em><br>outcomes.</h1>
+    <p class="hero-subtitle">We believe veterinary practices deserve technology that respects their time, rewards their expertise, and delivers returns you can calculate to the euro.</p>
+  </div>
+  <div class="hero-right">
+    <div class="hero-stat-stack">
+      <div class="hero-stat"><div class="hero-stat-num">200+</div><div class="hero-stat-label">Clinics across Europe</div></div>
+      <div class="hero-stat"><div class="hero-stat-num">€18K</div><div class="hero-stat-label">Avg. annual saving per vet</div></div>
+      <div class="hero-stat"><div class="hero-stat-num">15 hrs</div><div class="hero-stat-label">Reclaimed every week</div></div>
+    </div>
+  </div>
+  <div class="hero-divider"></div>
+</section>
+
+<!-- MANIFESTO TICKER -->
+<div class="manifesto">
+  <div class="manifesto-ticker">
+    <div class="manifesto-item"><span class="manifesto-dot"></span> Efficiency above noise</div>
+    <div class="manifesto-item"><span class="manifesto-dot"></span> ROI you can calculate</div>
+    <div class="manifesto-item"><span class="manifesto-dot"></span> Data, not guesswork</div>
+    <div class="manifesto-item"><span class="manifesto-dot"></span> Corporate-grade for clinical care</div>
+    <div class="manifesto-item"><span class="manifesto-dot"></span> Every call has a cost</div>
+    <div class="manifesto-item"><span class="manifesto-dot"></span> Free advice is not free</div>
+    <div class="manifesto-item"><span class="manifesto-dot"></span> Efficiency above noise</div>
+    <div class="manifesto-item"><span class="manifesto-dot"></span> ROI you can calculate</div>
+    <div class="manifesto-item"><span class="manifesto-dot"></span> Data, not guesswork</div>
+    <div class="manifesto-item"><span class="manifesto-dot"></span> Corporate-grade for clinical care</div>
+    <div class="manifesto-item"><span class="manifesto-dot"></span> Every call has a cost</div>
+    <div class="manifesto-item"><span class="manifesto-dot"></span> Free advice is not free</div>
+  </div>
+</div>
+
+<!-- VALUES (tilt effect on cards) -->
+<section class="values" id="values">
+  <div class="section-header reveal">
+    <div><div class="section-label">Core values</div><h2 class="section-title-large">What we<br>stand <em>for</em></h2></div>
+    <p class="section-desc">Four principles guide every product decision we make, every feature we build, and every clinic we serve. These aren't aspirations — they're the lens through which we measure our own performance.</p>
+  </div>
+  <div class="values-grid">
+    <div class="value-card reveal" data-tilt>
+      <svg class="value-icon" viewBox="0 0 40 40"><path d="M8 32L16 20L22 26L30 12" stroke="#1D9E75" stroke-width="2.5" stroke-linecap="round"/><circle cx="30" cy="12" r="3" fill="#1D9E75"/></svg>
+      <div class="value-num">01</div><h3 class="value-card-title">Efficiency</h3>
+      <p class="value-card-body">Complexity is the enemy of adoption. Every feature we build must save more time than it takes to learn. We obsess over the ratio between effort and outcome — for clinics, and for their patients.</p>
+      <div class="value-card-metric"><span class="metric-val">80%</span><span class="metric-label">routine inquiries deflected</span></div>
+    </div>
+    <div class="value-card reveal reveal-delay-1" data-tilt>
+      <svg class="value-icon" viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" stroke="#1D9E75" stroke-width="2"/><path d="M20 14v6l4 4" stroke="#1D9E75" stroke-width="2"/></svg>
+      <div class="value-num">02</div><h3 class="value-card-title">Return on investment</h3>
+      <p class="value-card-body">We price our solutions so the maths always works in your favour. If VetLink doesn't pay for itself within 90 days, we'll refund the difference. Accountability is not a policy — it's a promise.</p>
+      <div class="value-card-metric"><span class="metric-val">90 days</span><span class="metric-label">to positive ROI, guaranteed</span></div>
+    </div>
+    <div class="value-card reveal reveal-delay-2" data-tilt>
+      <svg class="value-icon" viewBox="0 0 40 40"><rect x="6" y="28" width="6" height="6" rx="1" stroke="#1D9E75" stroke-width="1.8"/><rect x="17" y="20" width="6" height="14" rx="1" stroke="#1D9E75" stroke-width="1.8"/><rect x="28" y="10" width="6" height="24" rx="1" stroke="#1D9E75" stroke-width="1.8"/></svg>
+      <div class="value-num">03</div><h3 class="value-card-title">Data-driven decisions</h3>
+      <p class="value-card-body">Gut feeling is not a strategy. Every recommendation we make is grounded in industry benchmarks, your clinic's own operational data, and a transparent model you can interrogate yourself.</p>
+      <div class="value-card-metric"><span class="metric-val">Real-time</span><span class="metric-label">dashboard, zero lag</span></div>
+    </div>
+    <div class="value-card reveal reveal-delay-3" data-tilt>
+      <svg class="value-icon" viewBox="0 0 40 40"><rect x="8" y="10" width="24" height="20" rx="2" stroke="#1D9E75" stroke-width="2"/><path d="M14 18h12M14 22h8" stroke="#1D9E75" stroke-width="1.8"/></svg>
+      <div class="value-num">04</div><h3 class="value-card-title">Corporate professionalism</h3>
+      <p class="value-card-body">Veterinary practices are sophisticated businesses. We treat them accordingly — with enterprise-grade reliability, GDPR-compliant data handling, and onboarding that respects your team's time.</p>
+      <div class="value-card-metric"><span class="metric-val">99.9%</span><span class="metric-label">uptime SLA</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<section class="pillars" id="pillars">
+  <div class="pillars-inner">
+    <div class="pillars-label">Our philosophy</div>
+    <div class="pillars-grid">
+      <div class="pillar reveal"><div class="pillar-line"></div><h3 class="pillar-title">Time is the scarcest resource</h3><p class="pillar-body">Veterinary professionals spend years learning their craft. Every minute spent on a non-billable call is a minute that expertise goes to waste.</p></div>
+      <div class="pillar reveal reveal-delay-1"><div class="pillar-line"></div><h3 class="pillar-title">Transparency in every number</h3><p class="pillar-body">We show our working. Our ROI models are open, our pricing is flat, and our benchmarks cite their sources. If we can't prove it, we don't claim it.</p></div>
+      <div class="pillar reveal reveal-delay-2"><div class="pillar-line"></div><h3 class="pillar-title">Technology should disappear</h3><p class="pillar-body">The best software is invisible. If your team is thinking about the tool instead of the patient, we've failed.</p></div>
+      <div class="pillar reveal reveal-delay-3"><div class="pillar-line"></div><h3 class="pillar-title">Shared success is the only model</h3><p class="pillar-body">We grow when our clients grow. Our pricing and roadmap are built around a single question: does this make your practice more profitable?</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<section class="quote-section reveal"><span class="quote-mark">"</span><p class="quote-text">The measure of any business technology is not its feature list — it is the number of hours it hands back to the people it serves.</p><div class="quote-attr">VetLink Solutions · Product Philosophy</div></section>
+
+<!-- COMMITMENT -->
+<section class="commitment" id="commitment">
+  <div class="commitment-inner">
+    <div class="commitment-left reveal"><div class="section-label">Our commitment</div><h2>Not a promise.<br>A <em>measurable guarantee</em>.</h2><p>We put our subscription fee on the line. If VetLink Solutions does not generate a measurable positive return within 90 days of going live — in staff hours saved, revenue generated, or no-shows recovered — we refund the difference. No questions, no hidden clauses.</p><p>This is not a marketing line. It is written into every contract we sign, because we only succeed when you do.</p><span class="commitment-cta">Review our guarantee terms →</span></div>
+    <div class="commitment-right reveal reveal-delay-1">
+      <div class="commitment-stat"><div class="commitment-stat-num">90</div><div class="commitment-stat-label">Days to positive ROI</div></div>
+      <div class="commitment-stat"><div class="commitment-stat-num">€0</div><div class="commitment-stat-label">Setup fee</div></div>
+      <div class="commitment-stat"><div class="commitment-stat-num">24/7</div><div class="commitment-stat-label">Support SLA</div></div>
+      <div class="commitment-stat"><div class="commitment-stat-num">GDPR</div><div class="commitment-stat-label">Audited annually</div></div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="footer-logo">Vet<span>Link</span> Solutions</div><div class="footer-tagline">Streamline · Monetise · Grow</div></footer>
+
+<script>
+  (function(){
+    "use strict";
+
+    // CUSTOM CURSOR
+    const cursor = document.querySelector('.custom-cursor');
+    const cursorDot = document.querySelector('.custom-cursor-dot');
+    if (cursor && cursorDot && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      document.addEventListener('mousemove', (e) => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+        cursorDot.style.left = e.clientX + 'px';
+        cursorDot.style.top = e.clientY + 'px';
+      });
+    } else if(cursor) { cursor.style.display = 'none'; cursorDot.style.display = 'none'; }
+
+    // SCROLL EFFECTS (nav + reveal)
+    const nav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 20) nav.classList.add('scrolled');
+      else nav.classList.remove('scrolled');
+    });
+
+    // Intersection Observer for reveals
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    document.querySelectorAll('.pillar').forEach(el => observer.observe(el));
+
+    // 3D TILT for value cards (pimped interactivity)
+    const cards = document.querySelectorAll('[data-tilt]');
+    cards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * 5;  // max 5deg
+        const rotateY = ((x - centerX) / centerX) * -5;
+        card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px) scale(1.02)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1)';
+      });
+    });
+
+    // Smooth parallax for hero shapes (extra)
+    const heroLeft = document.querySelector('.hero-left');
+    if(heroLeft) {
+      window.addEventListener('mousemove', (e) => {
+        const moveX = (e.clientX / window.innerWidth - 0.5) * 30;
+        const moveY = (e.clientY / window.innerHeight - 0.5) * 30;
+        document.querySelectorAll('.hero-float').forEach((el, i) => {
+          el.style.transform = `translate(${moveX * (i+1)*0.5}px, ${moveY * (i+1)*0.5}px) rotate(${moveX*0.05}deg)`;
+        });
+      });
+    }
+
+    // duplicate ticker content to ensure smooth loop
+    const ticker = document.querySelector('.manifesto-ticker');
+    if(ticker) {
+      ticker.innerHTML = ticker.innerHTML + ticker.innerHTML;
+    }
+  })();
+</script>
+</body>
+</html>
